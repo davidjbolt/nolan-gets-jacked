@@ -306,6 +306,8 @@ function updateStats() {
   document.getElementById('stat-pct').textContent = Math.round(done / totalEx * 100) + '%';
 }
 
+let openWeeks = new Set();
+
 function renderLifting() {
   const state = getState();
   const container = document.getElementById('tab-lifting');
@@ -357,19 +359,26 @@ function renderLifting() {
           <span>${ex.name}</span>
           <span class="exercise-sets">${ex.sets}</span>
         `;
-        item.querySelector('input').addEventListener('change', function() {
+        item.querySelector('input').addEventListener('change', function(e) {
+          e.stopPropagation();
           const s = getState();
           s[this.dataset.key] = this.checked;
           saveState(s);
           renderLifting();
           updateStats();
         });
+        item.addEventListener('click', e => e.stopPropagation());
         dayBlock.appendChild(item);
       });
       body.appendChild(dayBlock);
     });
 
-    hdr.addEventListener('click', () => body.classList.toggle('open'));
+    if (openWeeks.has(w.week)) body.classList.add('open');
+    hdr.addEventListener('click', () => {
+      body.classList.toggle('open');
+      if (body.classList.contains('open')) openWeeks.add(w.week);
+      else openWeeks.delete(w.week);
+    });
 
     card.appendChild(hdr);
     card.appendChild(progressWrap);
