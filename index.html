@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nolan Gets Jacked</title>
+<style>
+  :root {
+    --bg: #0f0f0f;
+    --card: #1a1a1a;
+    --border: #2a2a2a;
+    --accent: #e8ff00;
+    --accent2: #ff6b00;
+    --text: #f0f0f0;
+    --muted: #888;
+    --green: #22c55e;
+    --red: #ef4444;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; min-height: 100vh; }
+
+  header {
+    background: linear-gradient(135deg, #1a1a1a 0%, #0f0f0f 100%);
+    border-bottom: 3px solid var(--accent);
+    padding: 2rem 1.5rem 1.5rem;
+    text-align: center;
+  }
+  header h1 { font-size: 2.4rem; font-weight: 900; letter-spacing: -1px; color: var(--accent); text-transform: uppercase; }
+  header p { color: var(--muted); margin-top: 0.4rem; font-size: 0.95rem; }
+
+  .stats-bar {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    background: var(--card);
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .stat { text-align: center; }
+  .stat-val { font-size: 1.6rem; font-weight: 800; color: var(--accent); }
+  .stat-label { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; }
+
+  .tabs {
+    display: flex;
+    gap: 0.5rem;
+    padding: 1rem 1.5rem 0;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 0.5rem 1.2rem;
+    border-radius: 6px 6px 0 0;
+    border: 1px solid var(--border);
+    border-bottom: none;
+    background: var(--card);
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 0.9rem;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: all 0.2s;
+  }
+  .tab.active { background: var(--accent); color: #000; border-color: var(--accent); }
+  .tab:hover:not(.active) { color: var(--text); }
+
+  .tab-content { display: none; padding: 1.5rem; }
+  .tab-content.active { display: block; }
+
+  .week-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; }
+
+  .week-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .week-card.complete { border-color: var(--green); }
+
+  .week-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.8rem 1rem;
+    background: #222;
+    cursor: pointer;
+    user-select: none;
+  }
+  .week-title { font-weight: 700; font-size: 1rem; }
+  .week-progress { font-size: 0.8rem; color: var(--muted); }
+  .week-check { font-size: 1.2rem; }
+
+  .week-body { padding: 0.8rem 1rem; display: none; }
+  .week-body.open { display: block; }
+
+  .day-block { margin-bottom: 0.8rem; }
+  .day-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: var(--accent2); margin-bottom: 0.4rem; }
+
+  .exercise-item {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 0.5rem;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: background 0.15s;
+    font-size: 0.88rem;
+  }
+  .exercise-item:hover { background: #252525; }
+  .exercise-item input[type=checkbox] { accent-color: var(--accent); width: 16px; height: 16px; cursor: pointer; flex-shrink: 0; }
+  .exercise-item.done span { text-decoration: line-through; color: var(--muted); }
+  .exercise-sets { color: var(--muted); font-size: 0.8rem; margin-left: auto; white-space: nowrap; }
+
+  .progress-bar-wrap { height: 4px; background: var(--border); }
+  .progress-bar-fill { height: 100%; background: var(--accent); transition: width 0.3s; }
+
+  .cardio-block {
+    background: #1e1e1e;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+  }
+  .cardio-block h3 { color: var(--accent2); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 0.6rem; }
+  .cardio-block p { font-size: 0.88rem; color: #ccc; line-height: 1.6; }
+
+  .rules-block {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1.2rem;
+    margin-bottom: 1rem;
+  }
+  .rules-block h3 { color: var(--accent); font-size: 1rem; font-weight: 700; margin-bottom: 0.8rem; }
+  .rules-block ul { padding-left: 1.2rem; }
+  .rules-block li { font-size: 0.88rem; color: #ccc; line-height: 1.8; }
+
+  .reset-btn {
+    background: transparent;
+    border: 1px solid var(--red);
+    color: var(--red);
+    padding: 0.4rem 1rem;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 0.8rem;
+    margin-top: 1rem;
+  }
+  .reset-btn:hover { background: var(--red); color: #fff; }
+
+  @media (max-width: 600px) {
+    header h1 { font-size: 1.8rem; }
+    .week-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Nolan Gets Jacked 💪</h1>
+  <p>Summer Lifting Plan &nbsp;|&nbsp; 3 Days / Week &nbsp;|&nbsp; Compound Lifts</p>
+</header>
+
+<div class="stats-bar">
+  <div class="stat"><div class="stat-val" id="stat-sessions">0</div><div class="stat-label">Sessions Done</div></div>
+  <div class="stat"><div class="stat-val" id="stat-weeks">0</div><div class="stat-label">Weeks Complete</div></div>
+  <div class="stat"><div class="stat-val" id="stat-exercises">0</div><div class="stat-label">Sets Logged</div></div>
+  <div class="stat"><div class="stat-val" id="stat-pct">0%</div><div class="stat-label">Overall Progress</div></div>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('lifting')">Lifting</div>
+  <div class="tab" onclick="showTab('cardio')">Cardio & Run</div>
+  <div class="tab" onclick="showTab('rules')">The Rules</div>
+</div>
+
+<div id="tab-lifting" class="tab-content active"></div>
+<div id="tab-cardio" class="tab-content">
+  <div class="cardio-block">
+    <h3>Weekly Cardio Plan</h3>
+    <p>Keep cardio on off days from lifting, or after lifting — never before. Running or biking hard before squats will kill your performance on the bar.</p>
+  </div>
+  <div class="cardio-block">
+    <h3>Tuesday / Thursday</h3>
+    <p>Bike or run for 20 to 30 minutes at easy to moderate effort. You should be able to hold a conversation. No need to crush yourself — this is aerobic base work.</p>
+  </div>
+  <div class="cardio-block">
+    <h3>Saturday</h3>
+    <p>Optional longer session. Go for a longer bike ride or run at whatever feels good. This is the flexible day — use it or rest.</p>
+  </div>
+  <div class="cardio-block">
+    <h3>Sunday</h3>
+    <p>Rest. Full rest. Let the body recover. This is when you actually get stronger.</p>
+  </div>
+  <div class="cardio-block">
+    <h3>Progression</h3>
+    <p>Add 5 minutes every 2 weeks to your Tuesday/Thursday sessions once they feel easy. By week 8 you should be at 30 to 40 minutes comfortably. Don't race the clock — build the base first.</p>
+  </div>
+</div>
+
+<div id="tab-rules" class="tab-content">
+  <div class="rules-block">
+    <h3>How to Add Weight</h3>
+    <ul>
+      <li>Upper body lifts (bench, press, row): add 2.5 lbs per session when you complete all sets with clean form</li>
+      <li>Lower body lifts (squat, deadlift): add 5 lbs per session when you complete all sets with clean form</li>
+      <li>If you fail the same weight twice in a row, drop back 10% and build back up</li>
+    </ul>
+  </div>
+  <div class="rules-block">
+    <h3>Form First</h3>
+    <ul>
+      <li>Start embarrassingly light — the first 4 weeks are about learning the movements, not impressing anyone</li>
+      <li>Watch: "Starting Strength squat" and "Alan Thrall deadlift" on YouTube before your first session</li>
+      <li>Bad form learned early is hard to unlearn. Do it right from day one.</li>
+    </ul>
+  </div>
+  <div class="rules-block">
+    <h3>Rest Between Sets</h3>
+    <ul>
+      <li>Squat, deadlift, bench, press, row: rest 2 to 3 minutes between sets</li>
+      <li>Accessory work (lunges, RDL, core): rest 60 to 90 seconds</li>
+    </ul>
+  </div>
+  <div class="rules-block">
+    <h3>The Rotation</h3>
+    <ul>
+      <li>Week 1: Day A / Day B / Day C</li>
+      <li>Week 2: Day A / Day B / Day C</li>
+      <li>Repeat every week. Same rotation, adding weight each session.</li>
+    </ul>
+  </div>
+  <div class="rules-block">
+    <h3>Eat and Sleep</h3>
+    <ul>
+      <li>You will not get stronger if you don't eat enough. Protein is the priority — aim for around 0.7 to 1g per pound of bodyweight daily.</li>
+      <li>Sleep 8 hours. That's when muscle is actually built. No sleep = no gains, no exceptions.</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+const TOKEN = 'nolan_lifts_v1_';
+
+const WEEKS = Array.from({length: 12}, (_, wi) => {
+  const weekNum = wi + 1;
+  return {
+    week: weekNum,
+    days: [
+      {
+        label: 'Day A — Squat / Bench / Row',
+        exercises: [
+          { name: 'Squat', sets: '3x5' },
+          { name: 'Bench Press', sets: '3x5' },
+          { name: 'Barbell Row', sets: '3x5' },
+          { name: 'Dumbbell Romanian Deadlift', sets: '3x10' },
+          { name: 'Plank', sets: '3x30sec' },
+        ]
+      },
+      {
+        label: 'Day B — Deadlift / Press / Pull',
+        exercises: [
+          { name: 'Deadlift', sets: '3x5' },
+          { name: 'Overhead Press', sets: '3x5' },
+          { name: 'Pull-ups (band-assisted if needed)', sets: '3x max' },
+          { name: 'Dips (band-assisted if needed)', sets: '3x max' },
+          { name: 'Hollow Body Hold', sets: '3x20sec' },
+        ]
+      },
+      {
+        label: 'Day C — Squat / Bench / Row + Legs',
+        exercises: [
+          { name: 'Squat', sets: '3x5' },
+          { name: 'Bench Press', sets: '3x5' },
+          { name: 'Barbell Row', sets: '3x5' },
+          { name: 'Dumbbell Lunges', sets: '3x10 each' },
+          { name: 'Dead Bug', sets: '3x10 each' },
+        ]
+      }
+    ]
+  };
+});
+
+function getState() {
+  try { return JSON.parse(localStorage.getItem(TOKEN) || '{}'); } catch { return {}; }
+}
+function saveState(s) { localStorage.setItem(TOKEN, JSON.stringify(s)); }
+
+function key(week, day, ex) { return `w${week}_d${day}_e${ex}`; }
+
+function updateStats() {
+  const state = getState();
+  const totalEx = WEEKS.length * 3 * 5;
+  const done = Object.values(state).filter(Boolean).length;
+  const sessions = WEEKS.reduce((acc, w) => {
+    return acc + w.days.filter((_, di) => {
+      return w.days[di].exercises.every((_, ei) => state[key(w.week, di, ei)]);
+    }).length;
+  }, 0);
+  const weeks = WEEKS.filter(w =>
+    w.days.every((_, di) => w.days[di].exercises.every((_, ei) => state[key(w.week, di, ei)]))
+  ).length;
+  document.getElementById('stat-sessions').textContent = sessions;
+  document.getElementById('stat-weeks').textContent = weeks;
+  document.getElementById('stat-exercises').textContent = done;
+  document.getElementById('stat-pct').textContent = Math.round(done / totalEx * 100) + '%';
+}
+
+function renderLifting() {
+  const state = getState();
+  const container = document.getElementById('tab-lifting');
+  container.innerHTML = '';
+  const grid = document.createElement('div');
+  grid.className = 'week-grid';
+
+  WEEKS.forEach(w => {
+    const totalEx = w.days.reduce((a, d) => a + d.exercises.length, 0);
+    const doneEx = w.days.reduce((a, d, di) => a + d.exercises.filter((_, ei) => state[key(w.week, di, ei)]).length, 0);
+    const complete = doneEx === totalEx;
+
+    const card = document.createElement('div');
+    card.className = 'week-card' + (complete ? ' complete' : '');
+
+    const hdr = document.createElement('div');
+    hdr.className = 'week-header';
+    hdr.innerHTML = `
+      <span class="week-title">Week ${w.week}</span>
+      <span class="week-progress">${doneEx}/${totalEx} sets</span>
+      <span class="week-check">${complete ? '✅' : '○'}</span>
+    `;
+
+    const progressWrap = document.createElement('div');
+    progressWrap.className = 'progress-bar-wrap';
+    const progressFill = document.createElement('div');
+    progressFill.className = 'progress-bar-fill';
+    progressFill.style.width = (doneEx / totalEx * 100) + '%';
+    progressWrap.appendChild(progressFill);
+
+    const body = document.createElement('div');
+    body.className = 'week-body';
+
+    w.days.forEach((day, di) => {
+      const dayBlock = document.createElement('div');
+      dayBlock.className = 'day-block';
+      const dayLabel = document.createElement('div');
+      dayLabel.className = 'day-label';
+      dayLabel.textContent = day.label;
+      dayBlock.appendChild(dayLabel);
+
+      day.exercises.forEach((ex, ei) => {
+        const k = key(w.week, di, ei);
+        const checked = !!state[k];
+        const item = document.createElement('label');
+        item.className = 'exercise-item' + (checked ? ' done' : '');
+        item.innerHTML = `
+          <input type="checkbox" ${checked ? 'checked' : ''} data-key="${k}">
+          <span>${ex.name}</span>
+          <span class="exercise-sets">${ex.sets}</span>
+        `;
+        item.querySelector('input').addEventListener('change', function() {
+          const s = getState();
+          s[this.dataset.key] = this.checked;
+          saveState(s);
+          renderLifting();
+          updateStats();
+        });
+        dayBlock.appendChild(item);
+      });
+      body.appendChild(dayBlock);
+    });
+
+    hdr.addEventListener('click', () => body.classList.toggle('open'));
+
+    card.appendChild(hdr);
+    card.appendChild(progressWrap);
+    card.appendChild(body);
+    grid.appendChild(card);
+  });
+
+  container.appendChild(grid);
+
+  const resetBtn = document.createElement('button');
+  resetBtn.className = 'reset-btn';
+  resetBtn.textContent = 'Reset all progress';
+  resetBtn.addEventListener('click', () => {
+    if (confirm('Reset all progress? This cannot be undone.')) {
+      localStorage.removeItem(TOKEN);
+      renderLifting();
+      updateStats();
+    }
+  });
+  container.appendChild(resetBtn);
+}
+
+function showTab(name) {
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    const names = ['lifting', 'cardio', 'rules'];
+    t.classList.toggle('active', names[i] === name);
+  });
+  document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+  document.getElementById('tab-' + name).classList.add('active');
+}
+
+renderLifting();
+updateStats();
+</script>
+</body>
+</html>
